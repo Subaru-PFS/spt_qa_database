@@ -6,7 +6,9 @@ alembic revision (`alembic/qadb`) that brings a database to it.
 
 ## [Unreleased]
 
-Revision `26b384a2aeac`. Goes with the drp_qa release that loads the two tables (PIPE2D-2039).
+## [0.9.0] - 2026-12-01
+
+Revision `26b384a2aeac`. Goes with drp_qa from 0.22.0.
 
 ### Added
 
