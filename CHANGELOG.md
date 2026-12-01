@@ -6,6 +6,25 @@ alembic revision (`alembic/qadb`) that brings a database to it.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-01
+
+Revision `26b384a2aeac`. Goes with drp_qa from 0.22.0.
+
+### Added
+
+- **`fiber_profiles_qa`** (PIPE2D-2039) — the detector metrics of the `fiberProfiles` calibration in force on a
+  quartz image (drp_qa's `fiberProfilesQa`), long format, with the calibration they are of (`calib_visit0`,
+  `calib_run`).
+- **`fiber_profiles_qa_fiber`** (PIPE2D-2039) — one row per fiber of a `fiberProfiles` calibration: width, wing
+  light, how it stands above its slit neighbors, and whether the profile is a measurement or a copy. Keyed by
+  the collection, the detector and the calibration (`collection_name`, `camera_name`, `calib_visit0`,
+  `calib_run`, `fiber_id`), not by the image: every quartz of a run measures the same calibration, so a
+  collection keeps its rows once, and a redo that measures the same calibration keeps its own.
+
+## [0.8.0] - 2026-11-22
+
+Revision `b2d4f6a8c019`. Goes with drp_qa from 0.17.0.
+
 ### Added
 
 - **`slit_offset_confirmed`** (PIPE2D-1677) — one row per fiber whose slit offset is a cross-arm

@@ -1254,6 +1254,79 @@ class slit_offset_confirmed(Base):
     created_at = Column(DateTime, comment='when the row was written')
 
 
+class fiber_profiles_qa(Base):
+    '''The detector metrics of the fiberProfiles calibration in force on a quartz image, long format
+    (drp_qa's fiberProfilesQa task): how many profiles are measurements and how many copies, the
+    median width and wing light, and the largest wing light above the slit neighbors. calib_visit0
+    and calib_run say which calibration the image measured; its per-fiber rows are in
+    fiber_profiles_qa_fiber, under the same two.
+    '''
+    __tablename__ = 'fiber_profiles_qa'
+
+    processing_id = Column(Integer,
+                           ForeignKey('data_processing_pipe2d.processing_id', ondelete='CASCADE'),
+                           primary_key=True,
+                           autoincrement=False)
+    pfs_visit_id = Column(Integer,
+                          ForeignKey('pfs_visit.pfs_visit_id'),
+                          primary_key=True,
+                          autoincrement=False,
+                          index=True)
+    camera_name = Column(String(2), primary_key=True, autoincrement=False,
+                         comment='arm and spectrograph, e.g. b1')
+    metric = Column(String, primary_key=True, autoincrement=False,
+                    comment='nProfiles, nMissing, nPlaceholder, nReplaced, nUnmeasured, medProfileFwhm, medWingFrac, medVariation, maxWingExcess, maxWingExcessReplaced, maxAbsFwhmExcess, minProfileValue')
+    value = Column(Float(precision=53), comment='double precision: the gate reads it')
+    calib_visit0 = Column(Integer, comment='first visit the calibration was built from; -1 when not known')
+    calib_run = Column(String, comment='the Butler RUN the calibration was read from')
+
+
+class fiber_profiles_qa_fiber(Base):
+    '''One fiber of a fiberProfiles calibration (drp_qa's metrics.fiberProfiles): its width, its wing
+    light and how that stands above its slit neighbors, and whether the profile is a measurement or
+    a copy of nearby fibers'. Keyed by the collection, the detector and the calibration, not by the
+    image: every quartz of a run measures the same calibration, and a collection keeps its rows once.
+    Another collection that measures the same calibration, a redo with a newer drp_qa, keeps its own.
+    processing_id and pfs_visit_id name the image they were last loaded from.
+    '''
+    __tablename__ = 'fiber_profiles_qa_fiber'
+
+    collection_name = Column(String, primary_key=True, autoincrement=False,
+                             comment='the collection whose quartzes measured the rows, as data_processing_pipe2d has it')
+    camera_name = Column(String(2), primary_key=True, autoincrement=False,
+                         comment='arm and spectrograph, e.g. b1')
+    calib_visit0 = Column(Integer, primary_key=True, autoincrement=False,
+                          comment='first visit the calibration was built from; -1 when not known')
+    calib_run = Column(String, primary_key=True, autoincrement=False,
+                       comment='the Butler RUN the calibration was read from; empty when not known')
+    fiber_id = Column(Integer, primary_key=True, autoincrement=False)
+    processing_id = Column(Integer,
+                           ForeignKey('data_processing_pipe2d.processing_id', ondelete='SET NULL'),
+                           comment='the processing that measured the rows; null once it is deleted')
+    pfs_visit_id = Column(Integer, ForeignKey('pfs_visit.pfs_visit_id'),
+                          comment='the quartz the rows were measured on')
+    calib_obs_date = Column(DateTime, comment="the calibration's observation date")
+    n_swath = Column(Integer, comment='swaths the profile has')
+    n_measured = Column(Integer, comment='swaths that could be measured')
+    fwhm = Column(Float(precision=53), comment='width at half maximum, median over the swaths [pixels]')
+    fwhm_range = Column(Float(precision=53), comment='range of the width over the swaths [pixels]')
+    centroid = Column(Float(precision=53), comment='offset of the core from the trace center [pixels]')
+    wing_frac = Column(Float(precision=53),
+                       comment="fraction of the profile's light 4 pixels or more from the center")
+    wing_max = Column(Float(precision=53),
+                      comment='highest value 4 pixels or more from the center, as a fraction of the peak')
+    minimum = Column(Float(precision=53), comment='lowest value, as a fraction of the peak')
+    variation = Column(Float(precision=53),
+                       comment="largest departure of a swath from the mean of the fiber's swaths, as a fraction of its peak")
+    masked_frac = Column(Float(precision=53), comment='fraction of the samples masked or not finite')
+    placeholder = Column(Boolean, comment='the Gaussian stored for a fiber with no light')
+    wing_excess = Column(Float(precision=53),
+                         comment='wing_frac minus its median over the measured slit neighbors')
+    fwhm_excess = Column(Float(precision=53), comment='fwhm minus its median over the measured slit neighbors')
+    replaced = Column(Boolean, comment="the profile is the mean of nearby fibers' profiles, not a measurement")
+    donors = Column(String, comment='those fibers, space-separated; empty for a measured profile')
+
+
 class cosmic_rays(Base):
     '''Quality of the cosmic rays detection for the visit
     '''
