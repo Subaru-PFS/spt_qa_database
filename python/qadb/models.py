@@ -1284,12 +1284,15 @@ class fiber_profiles_qa(Base):
 class fiber_profiles_qa_fiber(Base):
     '''One fiber of a fiberProfiles calibration (drp_qa's metrics.fiberProfiles): its width, its wing
     light and how that stands above its slit neighbors, and whether the profile is a measurement or
-    a copy of nearby fibers'. Keyed by the detector and the calibration, not by the image: every
-    quartz of a run measures the same calibration, and its rows are stored once. processing_id and
-    pfs_visit_id name the image they were last measured on.
+    a copy of nearby fibers'. Keyed by the collection, the detector and the calibration, not by the
+    image: every quartz of a run measures the same calibration, and a collection keeps its rows once.
+    Another collection that measures the same calibration, a redo with a newer drp_qa, keeps its own.
+    processing_id and pfs_visit_id name the image they were last loaded from.
     '''
     __tablename__ = 'fiber_profiles_qa_fiber'
 
+    collection_name = Column(String, primary_key=True, autoincrement=False,
+                             comment='the collection whose quartzes measured the rows, as data_processing_pipe2d has it')
     camera_name = Column(String(2), primary_key=True, autoincrement=False,
                          comment='arm and spectrograph, e.g. b1')
     calib_visit0 = Column(Integer, primary_key=True, autoincrement=False,

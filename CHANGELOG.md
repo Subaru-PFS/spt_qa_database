@@ -15,8 +15,9 @@ Revision `26b384a2aeac`. Goes with the drp_qa release that loads the two tables 
   `calib_run`).
 - **`fiber_profiles_qa_fiber`** (PIPE2D-2039) — one row per fiber of a `fiberProfiles` calibration: width, wing
   light, how it stands above its slit neighbors, and whether the profile is a measurement or a copy. Keyed by
-  the detector and the calibration (`camera_name`, `calib_visit0`, `calib_run`, `fiber_id`), not by the image:
-  every quartz of a run measures the same calibration, so its rows are stored once.
+  the collection, the detector and the calibration (`collection_name`, `camera_name`, `calib_visit0`,
+  `calib_run`, `fiber_id`), not by the image: every quartz of a run measures the same calibration, so a
+  collection keeps its rows once, and a redo that measures the same calibration keeps its own.
 
 ## [0.8.0] - 2026-11-22
 

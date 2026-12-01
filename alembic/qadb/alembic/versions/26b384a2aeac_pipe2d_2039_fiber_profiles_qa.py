@@ -3,8 +3,8 @@
 drp_qa's fiberProfilesQa task measures, on each quartz, the fiberProfiles calibration the image
 is reduced with. fiber_profiles_qa holds the detector metrics per image, long format, with the
 calibration they are of (calib_visit0, calib_run). fiber_profiles_qa_fiber holds one row per
-fiber, keyed by the detector and the calibration and not by the image: every quartz of a run
-measures the same calibration, so its rows are stored once. Version 0.9.0.
+fiber, keyed by the collection, the detector and the calibration and not by the image: every
+quartz of a run measures the same calibration, so a collection keeps its rows once. Version 0.9.0.
 
 Revision ID: 26b384a2aeac
 Revises: b2d4f6a8c019
@@ -44,6 +44,8 @@ def upgrade() -> None:
     op.create_index(op.f('ix_fiber_profiles_qa_pfs_visit_id'), 'fiber_profiles_qa', ['pfs_visit_id'], unique=False)
     op.create_table(
         'fiber_profiles_qa_fiber',
+        sa.Column('collection_name', sa.String(), autoincrement=False, nullable=False,
+                  comment='the collection whose quartzes measured the rows, as data_processing_pipe2d has it'),
         sa.Column('camera_name', sa.String(length=2), autoincrement=False, nullable=False,
                   comment='arm and spectrograph, e.g. b1'),
         sa.Column('calib_visit0', sa.Integer(), autoincrement=False, nullable=False,
@@ -83,7 +85,7 @@ def upgrade() -> None:
                   comment='those fibers, space-separated; empty for a measured profile'),
         sa.ForeignKeyConstraint(['processing_id'], ['data_processing_pipe2d.processing_id'], ondelete='SET NULL'),
         sa.ForeignKeyConstraint(['pfs_visit_id'], ['pfs_visit.pfs_visit_id']),
-        sa.PrimaryKeyConstraint('camera_name', 'calib_visit0', 'calib_run', 'fiber_id'),
+        sa.PrimaryKeyConstraint('collection_name', 'camera_name', 'calib_visit0', 'calib_run', 'fiber_id'),
     )
 
 
