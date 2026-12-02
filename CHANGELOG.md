@@ -6,7 +6,7 @@ alembic revision (`alembic/qadb`) that brings a database to it.
 
 ## [Unreleased]
 
-## [0.10.0] - 2026-12-01
+## [0.10.0] - 2026-12-02
 
 Revision `444dffd1356e`. Goes with drp_qa from 0.25.0.
 
