@@ -1327,6 +1327,51 @@ class fiber_profiles_qa_fiber(Base):
     donors = Column(String, comment='those fibers, space-separated; empty for a measured profile')
 
 
+class fiber_profiles_qa_swath(Base):
+    '''One swath of one fiber of a fiberProfiles calibration: drp_stella's own statistics of it
+    (FiberProfile.calculateStatistics), as drp_qa's fiberProfilesQa stores them when a calibration is
+    built. The QA dashboard's report on a calibration draws them. Keyed as fiber_profiles_qa_fiber,
+    and by the swath. These are drp_stella's definitions: the width is a second moment and the wings
+    start 3 pixels from the center, so they are not fiber_profiles_qa_fiber's fwhm and wing_frac.
+    '''
+    __tablename__ = 'fiber_profiles_qa_swath'
+
+    collection_name = Column(String, primary_key=True, autoincrement=False,
+                             comment='the collection the calibration was measured into, as data_processing_pipe2d has it')
+    camera_name = Column(String(2), primary_key=True, autoincrement=False,
+                         comment='arm and spectrograph, e.g. b1')
+    calib_visit0 = Column(Integer, primary_key=True, autoincrement=False,
+                          comment='first visit the calibration was built from; -1 when not known')
+    calib_run = Column(String, primary_key=True, autoincrement=False,
+                       comment='the Butler RUN the calibration was read from; empty when not known')
+    fiber_id = Column(Integer, primary_key=True, autoincrement=False)
+    swath = Column(Integer, primary_key=True, autoincrement=False,
+                   comment="the swath's place up the detector, from 0")
+    processing_id = Column(Integer,
+                           ForeignKey('data_processing_pipe2d.processing_id', ondelete='SET NULL'),
+                           comment='the processing that measured the rows; null once it is deleted')
+    pfs_visit_id = Column(Integer, ForeignKey('pfs_visit.pfs_visit_id'),
+                          comment='the visit the calibration was resolved for when it was measured')
+    swath_row = Column(Float(precision=53),
+                       comment='the detector row at the middle of the swath [pixels]')
+    centroid = Column(Float(precision=53),
+                      comment='center of the profile, from the trace center [pixels]')
+    width = Column(Float(precision=53),
+                   comment='root of the second moment of the profile [pixels]')
+    profile_min = Column(Float(precision=53),
+                         comment='lowest value of the profile')
+    profile_max = Column(Float(precision=53),
+                         comment='highest value of the profile')
+    skew = Column(Float(precision=53),
+                  comment='third moment of the profile, in units of the width')
+    r90 = Column(Float(precision=53),
+                 comment='half-width holding 90% of the light [pixels]')
+    wing_frac = Column(Float(precision=53),
+                       comment='fraction of the light more than 3 pixels from the center')
+    variation = Column(Float(precision=53),
+                       comment="RMS departure of the swath's profile from the mean of the fiber's swaths")
+
+
 class cosmic_rays(Base):
     '''Quality of the cosmic rays detection for the visit
     '''

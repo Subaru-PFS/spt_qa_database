@@ -6,6 +6,23 @@ alembic revision (`alembic/qadb`) that brings a database to it.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-01
+
+Revision `444dffd1356e`. Goes with the drp_qa release of PIPE2D-2050.
+
+### Added
+
+- **`fiber_profiles_qa_swath`** (PIPE2D-2050) — one row per swath of each fiber of a `fiberProfiles`
+  calibration: drp_stella's own statistics (`FiberProfile.calculateStatistics`: center, width, lowest and
+  highest value, skew, r90, wing fraction, variation), stored by drp_qa's `fiberProfilesQa` when a calibration
+  is built. The QA dashboard's report on a calibration draws them. Keyed as `fiber_profiles_qa_fiber`, and by
+  the swath; about 250,000 rows per calibration.
+
+### Changed
+
+- `fiber_profiles_qa` and `fiber_profiles_qa_fiber` hold a calibration as measured when it was built: drp_qa
+  no longer measures the calibration in force on each quartz. The tables are unchanged.
+
 ## [0.9.0] - 2026-12-01
 
 Revision `26b384a2aeac`. Goes with drp_qa from 0.22.0.
